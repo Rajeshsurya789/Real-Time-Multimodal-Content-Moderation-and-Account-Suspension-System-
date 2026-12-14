@@ -25,19 +25,28 @@ to the classifier.
 }
 ```
 
-## Results (validation set)
+## Results 
 
-## System Architecture of the work
+## confusion matrix
 ![Results](results/confusion_matrix_bert.png)
-## HDBET Preprocessing
-![Results](assets/hdbet.png)
-## Confusion Matrix 
-![Results](assets/results.png)
-## AUC - ROC 
-![Results](assets/AUCROC.png)
-## GRAD - CAM 
-![Grad-CAM](assets/Gradcam.png)
-## Pipeline
+
+
+## image_moderation_warning1
+![Results](results/image_moderation_warning1.png)
+
+
+## image_moderation_warning2
+![Results](results/image_moderation_warning1.png)
+
+
+## warning_threshold_reached
+![Results](results/warning_threshold_reached.png)
+
+
+## account_locked
+![Results](results/account_locked.png)
+
+
 
 ## Features
 
