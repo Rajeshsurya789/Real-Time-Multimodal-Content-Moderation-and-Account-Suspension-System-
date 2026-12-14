@@ -51,9 +51,6 @@ project/
 ├── bert_model/                # Trained model files (store separately)
 ├── web/
 │   ├── templates/              # HTML templates
-│   ├── static/                 # CSS, JavaScript and interface assets
-│   ├── uploads/                # Runtime uploads; do not commit user files
-│   └── app.py                  # Flask application entry point
 ├── results/
 │   ├── confusion_matrix_bert.png
 │   ├── text_moderation_warning.png
@@ -99,10 +96,10 @@ filenames are suggested:
   -----------------------------------------------------------------------
   Suggested filename                  Screenshot
   ----------------------------------- -----------------------------------
-  `text_moderation_warning.png`       Text prediction result with the
+  `image_moderation_warning1.png`       result with the
                                       first offensive-content warning
 
-  `image_moderation_warning.png`      Image OCR and classification result
+  `image_moderation_warning2.png`      Image OCR and classification result
                                       with a warning
 
   `warning_threshold_reached.png`     Interface displaying the third
@@ -124,70 +121,7 @@ Embed them in this README using relative paths:
 ![BERT confusion matrix](results/confusion_matrix_bert.png)
 ```
 
-## Setup
 
-### 1. Clone the repository
-
-``` bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
-```
-
-### 2. Create and activate a virtual environment
-
-``` bash
-python -m venv venv
-```
-
-Windows:
-
-``` bash
-venv\Scripts\activate
-```
-
-macOS/Linux:
-
-``` bash
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-``` bash
-pip install -r requirements.txt
-```
-
-The `requirements.txt` file should list the versions tested with this
-project. PyTorch installation may need a platform-specific command; use
-the official PyTorch installation selector if necessary.
-
-### 4. Configure the model path
-
-Set the model directory using a configurable environment variable rather
-than a machine-specific absolute Windows path. For example:
-
-``` python
-import os
-
-MODEL_DIR = os.getenv("MODEL_DIR", "bert_model")
-```
-
-Make sure the directory contains the trained model configuration,
-weights, and tokenizer files required by the application. If the
-tokenizer is loaded separately from `bert-base-uncased`, document that
-choice and ensure it matches the preprocessing used during training.
-
-### 5. Run the Flask application
-
-Use the actual Flask entry-point filename in your project. For example:
-
-``` bash
-python app.py
-```
-
-Open the local address printed by Flask in your browser. For deployment,
-use a production WSGI server such as Gunicorn or Waitress and disable
-Flask debug mode.
 
 ## Important notes
 
