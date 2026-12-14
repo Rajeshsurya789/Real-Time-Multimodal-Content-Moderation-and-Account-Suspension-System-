@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Real Time Content Moderation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f2f7fb; }
+    .card-center { max-width: 900px; margin: 30px auto; }
+    .drop-zone { border: 2px dashed #2b8be6; border-radius: 6px; padding: 30px; background: #fff; text-align:center; min-height: 140px; position: relative; }
+    .drop-zone.dragover { background: #eef7ff; }
+    #preview-img { max-width: 120px; max-height: 120px; margin-top: 10px; }
+    .progress { height: 22px; background: #eee; border-radius: 6px; overflow: hidden; }
+    .progress-bar { transition: width 600ms ease; }
+    .locked-overlay { position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; font-weight:bold; color:#a00; font-size:1.2rem; border-radius: 6px; }
+    #result-card { word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="card card-center shadow">
+    <div class="card-body p-4">
+      <h3 class="text-center mb-3">Content Moderation</h3>
+
+      <form id="moderation-form">
+        <div class="mb-3">
+          <textarea id="text-input" name="text" rows="3" class="form-control" placeholder="Type text here (optional)"></textarea>
+        </div>
+
+        <div class="mb-3 drop-zone" id="drop-zone">
+          <div id="drop-inner">
+            <p>Drag and drop an image here or click to upload</p>
+            <button type="button" class="btn btn-primary btn-sm" id="pick-file">Upload</button>
+            <input type="file" id="image-input" name="image" accept="image/*" style="display:none">
+            <div id="thumb-area"></div>
+          </div>
+        </div>
+
+        <div class="d-grid">
+          <button id="predict-btn" class="btn btn-success">Predict</button>
+        </div>
+      </form>
+
+      <div id="result-card" class="mt-4 p-3 border rounded" style="background:#eef9ee; display:none;">
+        <h5>Prediction</h5>
+        <p><strong>Extracted Text:</strong> <span id="extracted-text"></span></p>
+        <p><strong>Predicted Class:</strong> <span id="predicted-class" style="font-weight:700"></span></p>
+
+        <div class="mb-2">
+          <img id="result-img" src="" alt="" style="max-width:120px; display:none;">
+        </div>
+
+        <div class="mb-2">
+          <label>Appropriate (Safe): <span id="prob-appropriate"></span></label>
+          <div class="progress mb-2">
+            <div id="green-bar" class="progress-bar bg-success" role="progressbar" style="width:0%"></div>
+          </div>
+
+          <label>Inappropriate (Offensive): <span id="prob-inappropriate"></span></label>
+          <div class="progress">
+            <div id="red-bar" class="progress-bar bg-danger" role="progressbar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Warning Modal -->
+  <div class="modal fade" id="warningModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title">Warning</h5>
+        </div>
+        <div class="modal-body">
+          <p id="warning-body">This content may contain offensive material.</p>
+          <p><strong>Guidelines:</strong> Do not upload discriminatory, violent, or hateful content.</p>
+          <p id="strike-info" class="text-end"></p>
+        </div>
+        <div class="modal-footer">
+          <button id="modal-ok" type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Locked Modal -->
+  <div class="modal fade" id="lockedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Account Locked</h5>
+        </div>
+        <div class="modal-body">
+          <p>Your account has been locked due to repeated violations (3/3 warnings). You cannot access this interface.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Elements
+    const dropZone = document.getElementById('drop-zone');
+    const imageInput = document.getElementById('image-input');
+    const pickFileBtn = document.getElementById('pick-file');
+    const thumbArea = document.getElementById('thumb-area');
+    const predictBtn = document.getElementById('predict-btn');
+    const textInput = document.getElementById('text-input');
+
+    const resultCard = document.getElementById('result-card');
+    const extractedTextEl = document.getElementById('extracted-text');
+    const predictedClassEl = document.getElementById('predicted-class');
+    const probAppropriate = document.getElementById('prob-appropriate');
+    const probInappropriate = document.getElementById('prob-inappropriate');
+    const greenBar = document.getElementById('green-bar');
+    const redBar = document.getElementById('red-bar');
+    const resultImg = document.getElementById('result-img');
+
+    const warningModal = new bootstrap.Modal(document.getElementById('warningModal'));
+    const lockedModal = new bootstrap.Modal(document.getElementById('lockedModal'));
+    const strikeInfo = document.getElementById('strike-info');
+
+    // localStorage keys
+    const STRIKE_KEY = 'content_moderation_strikes';
+    const LOCK_KEY = 'content_moderation_locked';
+
+    // Polling control
+    let resetIntervalId = null;
+    function startResetPolling() {
+      if (!resetIntervalId) {
+        resetIntervalId = setInterval(checkResetStatus, 3000);
+      }
+    }
+    function stopResetPolling() {
+      if (resetIntervalId) {
+        clearInterval(resetIntervalId);
+        resetIntervalId = null;
+      }
+    }
+
+    // Helpers for lock state
+    function getStrikes() { return parseInt(localStorage.getItem(STRIKE_KEY) || '0', 10); }
+    function setStrikes(n) { localStorage.setItem(STRIKE_KEY, String(n)); }
+    function isLocked() { return localStorage.getItem(LOCK_KEY) === '1'; }
+    function setLocked() { localStorage.setItem(LOCK_KEY, '1'); }
+    function clearLock() { localStorage.removeItem(LOCK_KEY); localStorage.removeItem(STRIKE_KEY); }
+
+    // When page loads, only poll if locked
+    function checkLockedOnLoad() {
+      if (isLocked()) {
+        textInput.disabled = true;
+        imageInput.disabled = true;
+        predictBtn.disabled = true;
+        lockedModal.show();
+        startResetPolling();
+      }
+    }
+    checkLockedOnLoad();
+
+    // Drag/drop UI
+    ['dragenter','dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    });
+    ['dragleave','drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) {
+        imageInput.files = e.dataTransfer.files;
+        showThumb(f);
+      }
+    });
+    dropZone.addEventListener('click', () => imageInput.click());
+    pickFileBtn.addEventListener('click', (e) => { e.preventDefault(); imageInput.click(); });
+
+    imageInput.addEventListener('change', (e) => { const f = imageInput.files[0]; if (f) showThumb(f); });
+
+    function showThumb(file) {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        thumbArea.innerHTML = '<img id="preview-img" src="' + evt.target.result + '" />';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Submit / Predict
+    document.getElementById('moderation-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (isLocked()) { lockedModal.show(); return; }
+
+      const fd = new FormData();
+      const textVal = textInput.value.trim();
+      const hasImage = imageInput.files && imageInput.files[0];
+      if (textVal) fd.append('text', textVal);
+      if (hasImage) fd.append('image', imageInput.files[0]);
+
+      predictBtn.disabled = true;
+      predictBtn.innerText = 'Predicting...';
+
+      try {
+        const res = await fetch('/predict', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.status !== 200) {
+          alert(data.error || 'Prediction error');
+          predictBtn.disabled = false;
+          predictBtn.innerText = 'Predict';
+          return;
+        }
+
+        // Show results
+        resultCard.style.display = 'block';
+        extractedTextEl.textContent = data.extracted_text || '(no text)';
+        predictedClassEl.textContent = data.predicted_class;
+
+// add probabilities beside class
+        // predictedClassEl.textContent = `${data.predicted_class} 
+        //   (Appropriate: ${(appPct).toFixed(2)}%, Inappropriate: ${(inappPct).toFixed(2)}%)`;
+
+        // server returns floats between 0..1
+        const appPct = (data.probabilities.appropriate || data.probabilities.Appropriate || 0) * 100;
+        const inappPct = (data.probabilities.inappropriate || data.probabilities.Inappropriate || 0) * 100;
+
+        probAppropriate.textContent = appPct.toFixed(2) + '%';
+        probInappropriate.textContent = inappPct.toFixed(2) + '%';
+
+        // set widths proportionally
+        greenBar.style.width = appPct + '%';
+        redBar.style.width = inappPct + '%';
+
+        // show preview image if uploaded
+        if (hasImage) {
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            resultImg.src = evt.target.result;
+            resultImg.style.display = 'inline-block';
+          };
+          reader.readAsDataURL(imageInput.files[0]);
+        } else {
+          resultImg.style.display = 'none';
+        }
+
+        // Warning & strikes: threshold 30%
+        const threshold = 30.0; // percent
+        if (inappPct > threshold) {
+          const currentStrikes = getStrikes();
+          const newStrikes = Math.min(3, currentStrikes + 1);
+          strikeInfo.textContent = `${newStrikes}/3 warning(s) for offensive content.`;
+          warningModal.show();
+
+          document.getElementById('modal-ok').onclick = function() {
+            setStrikes(newStrikes);
+            if (newStrikes >= 3) {
+  setLocked();
+  textInput.disabled = true;
+  imageInput.disabled = true;
+  predictBtn.disabled = true;
+  lockedModal.show();
+
+  // give terminal user 1 minute before polling
+  console.log("Account locked — pausing before status checks start...");
+  setTimeout(() => {
+    console.log("Starting status polling...");
+    startResetPolling();
+  }, 60000); // wait 1 minute
+}
+
+          };
+        }
+
+        // Clear inputs after prediction (result remains)
+        textInput.value = '';
+        imageInput.value = '';
+        thumbArea.innerHTML = '';
+
+      } catch (err) {
+        console.error(err);
+        alert('Error sending to server: ' + err.message);
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.innerText = 'Predict';
+      }
+    });
+
+
+let checkInterval;
+
+async function checkResetStatus() {
+  try {
+    const res = await fetch('/status');
+    const data = await res.json();
+    if (data.reset) {
+      console.log("Reset received from server, clearing localStorage...");
+      localStorage.removeItem('content_moderation_strikes');
+      localStorage.removeItem('content_moderation_locked');
+      location.reload();
+    }
+  } catch (err) {
+    console.error("Error checking reset status:", err);
+  }
+}
+
+function startChecking() {
+  // Start checking every 3 seconds
+  checkInterval = setInterval(checkResetStatus, 10000);
+}
+
+function stopChecking() {
+  // Stop checking so backend log doesn't flood
+  clearInterval(checkInterval);
+}
+
+// When account is locked in your JS logic
+function onAccountLocked() {
+  console.log("Account locked — pausing status checks for 60 seconds.");
+  stopChecking();
+  setTimeout(() => {
+    console.log("Resuming status checks...");
+    startChecking();
+  }, 60000); // 1 minute delay
+}
+
+// Start on page load
+
+
+
+  </script>
+</body>
+</html>
+<!-- reset -->
