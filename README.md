@@ -25,26 +25,7 @@ to the classifier.
 }
 ```
 
-## Results 
 
-## confusion matrix
-![Results](results/confusion_matrix_bert.png)
-
-
-## image_moderation_warning1
-![Results](results/image_moderation_warning1.png)
-
-
-## image_moderation_warning2
-![Results](results/image_moderation_warning1.png)
-
-
-## warning_threshold_reached
-![Results](results/warning_threshold_reached.png)
-
-
-## account_locked
-![Results](results/account_locked.png)
 
 
 
@@ -132,25 +113,40 @@ content.
 
 ## analysis of results
 
-Place the renamed screenshots in the `results/` directory. The following
-filenames are suggested:
-
   -----------------------------------------------------------------------
   Suggested filename                  Screenshot
   ----------------------------------- -----------------------------------
   `image_moderation_warning1.png`       result with the
                                       first offensive-content warning
+## image_moderation_warning1
+![Results](results/image_moderation_warning1.png)
+
 
   `image_moderation_warning2.png`      Image OCR and classification result
                                       with a warning
 
+## image_moderation_warning2
+![Results](results/image_moderation_warning1.png)
+
+
   `warning_threshold_reached.png`     Interface displaying the third
                                       warning
 
+## warning_threshold_reached
+![Results](results/warning_threshold_reached.png)
+
+
   `account_locked.png`                Account-locked notification after
                                       the warning threshold
+
+## account_locked
+![Results](results/account_locked.png)
+
                                       
   `confusion_matrix_bert.png`         BERT confusion matrix
+ 
+  ## confusion matrix
+![Results](results/confusion_matrix_bert.png)
   
 
 
