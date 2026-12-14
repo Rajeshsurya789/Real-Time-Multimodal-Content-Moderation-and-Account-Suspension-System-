@@ -6,6 +6,39 @@ sequence-classification model. The web interface also accepts images,
 extracts text from them using **EasyOCR**, and sends the extracted text
 to the classifier.
 
+---
+## Publication
+
+- Real-Time Multimodal Content Moderation and Account Suspension System
+- J. Rajesh surya, C. Kiran Mai and M. Gangappa
+- Published in Proceedings of ICTBIG 2025, IEEE.
+- IEEE Xplore: (https://ieeexplore.ieee.org/document/11323612)
+- DOI: 10.1109/ICTBIG68706.2025.11323612
+
+```
+  title     = {Real-Time Multimodal Content Moderation and Account Suspension System },
+  author    = { J. Rajesh surya, C. Kiran Mai and M. Gangappa },
+  booktitle = {ICTBIG},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/ICTBIG68706.2025.11323612}
+}
+```
+
+## Results (validation set)
+
+## System Architecture of the work
+![Results](results/confusion_matrix_bert.png)
+## HDBET Preprocessing
+![Results](assets/hdbet.png)
+## Confusion Matrix 
+![Results](assets/results.png)
+## AUC - ROC 
+![Results](assets/AUCROC.png)
+## GRAD - CAM 
+![Grad-CAM](assets/Gradcam.png)
+## Pipeline
+
 ## Features
 
 -   Text-based offensive-language classification.
