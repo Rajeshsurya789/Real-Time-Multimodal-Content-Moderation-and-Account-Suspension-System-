@@ -130,7 +130,7 @@ matrix. Add the dataset name, split, evaluation date, and other metrics
 interpret this result as a guarantee of performance on new or real-world
 content.
 
-## Screenshots
+## analysis of results
 
 Place the renamed screenshots in the `results/` directory. The following
 filenames are suggested:
@@ -149,10 +149,9 @@ filenames are suggested:
 
   `account_locked.png`                Account-locked notification after
                                       the warning threshold
-
+                                      
   `confusion_matrix_bert.png`         BERT confusion matrix
-  -----------------------------------------------------------------------
-
+  
 
 
 
