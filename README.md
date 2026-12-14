@@ -1,0 +1,2 @@
+# Real-Time-Multimodal-Content-Moderation-and-Account-Suspension-System-
+a real- time multimodal content moderation framework that  integrates Optical Character Recognition for text extraction from images. The system classifies content as safe  or inappropriate and links detections to a strike-based account  suspension mechanism, issuing warnings and temporary bans to  promote responsible behavior. 
