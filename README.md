@@ -111,15 +111,7 @@ filenames are suggested:
   `confusion_matrix_bert.png`         BERT confusion matrix
   -----------------------------------------------------------------------
 
-Embed them in this README using relative paths:
 
-``` markdown
-![Text moderation warning](results/text moderation warning.png)
-![Image moderation warning](results/image_moderation_warning.png)
-![Warning threshold reached](results/warning_threshold_reached.png)
-![Account locked](results/account_locked.png)
-![BERT confusion matrix](results/confusion_matrix_bert.png)
-```
 
 
 
