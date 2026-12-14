@@ -126,7 +126,7 @@ content.
                                       with a warning
 
 ## image_moderation_warning2
-![Results](results/image_moderation_warning1.png)
+![Results](results/image_moderation_warning2.png)
 
 
   `warning_threshold_reached.png`     Interface displaying the third
